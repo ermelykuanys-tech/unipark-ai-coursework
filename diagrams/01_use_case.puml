@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Оқытушы / Қызметкер" as Staff
+actor "Тұрақ Әкімшісі" as Admin
+actor "Күзетші (КПП)" as Guard
+actor "Университет HR/Кесте Жүйесі" as HR <<External System>>
+
+rectangle "Университет Тұрақ Орындарын Жоспарлаудың Интеллектуалды Жүйесі (UniPark AI)" {
+  usecase "UC-01: Жүйеге кіру (SSO / Университет ID)" as UC1
+  usecase "UC-02: Сабақ/жұмыс кестесін синхрондау" as UC2
+  usecase "UC-03: Көлік құралын тіркеу" as UC3
+  usecase "UC-04: Тұрақ орнын автоматты брондау" as UC4
+  usecase "UC-05: Тұрақ картасынан бос орын көру" as UC5
+  usecase "UC-06: Броньды болдырмау / уақытын өзгерту" as UC6
+  usecase "UC-07: Күту тізіміне (Waitlist) тұру" as UC7
+  usecase "UC-08: AI Болжам және орын бөлу" as UC8
+  usecase "UC-09: QR-код / Нөмір арқылы өтуді растау" as UC9
+  usecase "UC-10: Тұрақ аймақтарын және тариф/лимитті басқару" as UC10
+  usecase "UC-11: Аналитика және жүктеме есебін алу" as UC11
+  usecase "UC-12: Кешігу/кесте өзгерісі туралы хабарлама алу" as UC12
+}
+
+Staff --> UC1
+Staff --> UC3
+Staff --> UC4
+Staff --> UC5
+Staff --> UC6
+Staff --> UC12
+
+Guard --> UC1
+Guard --> UC9
+
+Admin --> UC1
+Admin --> UC10
+Admin --> UC11
+
+HR --> UC2
+
+UC4 ..> UC2 : <<include>>
+UC4 ..> UC8 : <<include>>
+UC7 ..> UC4 : <<extend>>
+UC12 ..> UC2 : <<extend>>
+UC9 ..> UC5 : <<include>>
+@enduml

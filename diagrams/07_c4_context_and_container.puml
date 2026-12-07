@@ -1,0 +1,38 @@
+@startuml
+title C4 Моделі (1-деңгей Контекст және 2-деңгей Контейнерлер)
+
+actor "Оқытушы / Қызметкер" as Staff
+actor "Күзетші (КПП)" as Guard
+actor "Тұрақ Әкімшісі" as Admin
+
+rectangle "UniPark AI Жүйесі" {
+  component "Web & Mobile PWA
+(React / TypeScript)" as WebApp
+  component "Backend API Gateway
+(Python FastAPI)" as API
+  component "AI Optimization & Forecast Engine
+(Python / Scikit-learn / OR-Tools)" as AIEngine
+  database "PostgreSQL Database
+(Негізгі деректер қоры)" as DB
+  database "Redis Cache
+(Уақытша бұғаттау / Кезек)" as Redis
+}
+
+cloud "Университет ERP / Сабақ кестесі API" as UniERP
+cloud "ANPR Камералар / Шлагбаум контроллері" as GateHW
+cloud "Telegram Bot / Push Notification API" as PushAPI
+
+Staff --> WebApp : Тұрақ брондау, QR көру
+Guard --> WebApp : Нөмір/QR сканерлеу
+Admin --> WebApp : Аймақтарды басқару, аналитика
+
+WebApp --> API : REST API / HTTPS (JSON)
+API --> DB : SQL сұраулар
+API --> Redis : Орынды уақытша бұғаттау (TTL)
+API --> AIEngine : Оңтайлы орын есептеу
+AIEngine --> DB : Тарихи жүктеме мен кестені оқу
+
+API <--> UniERP : Сабақ кестесін синхрондау (Webhook/REST)
+API <--> GateHW : Шлагбаумды ашу / оқиғалар
+API --> PushAPI : Ескертулер жіберу
+@enduml

@@ -1,0 +1,102 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class User {
+  # userId: UUID
+  # fullName: String
+  # email: String
+  # phone: String
+  # role: UserRole
+  + login(): Boolean
+  + updateProfile(): void
+}
+
+class StaffMember {
+  - department: String
+  - position: String
+  - priorityScore: Double
+  + syncSchedule(): List<ScheduleSlot>
+  + requestParking(date: Date): Booking
+}
+
+class SecurityGuard {
+  - gateNumber: String
+  + verifyEntry(plateNumber: String): Boolean
+}
+
+class ParkingAdmin {
+  - accessLevel: Int
+  + configureZone(zone: ParkingZone): void
+  + generateReport(): Report
+}
+
+class Vehicle {
+  - vehicleId: UUID
+  - plateNumber: String
+  - model: String
+  - isElectric: Boolean
+  + validatePlate(): Boolean
+}
+
+class ScheduleSlot {
+  - slotId: UUID
+  - dayOfWeek: Int
+  - startTime: Time
+  - endTime: Time
+  - buildingCode: String
+  + getDurationHours(): Double
+}
+
+class ParkingZone {
+  - zoneId: UUID
+  - name: String
+  - nearBuilding: String
+  - totalCapacity: Int
+  + getAvailableSpots(start: DateTime, end: DateTime): List<ParkingSpot>
+}
+
+class ParkingSpot {
+  - spotId: UUID
+  - spotNumber: String
+  - spotType: SpotType
+  - status: SpotStatus
+  + reserve(): void
+  + release(): void
+}
+
+class Booking {
+  - bookingId: UUID
+  - startTime: DateTime
+  - endTime: DateTime
+  - qrCode: String
+  - status: BookingStatus
+  + cancel(): void
+  + extendTime(minutes: Int): Boolean
+}
+
+interface IAllocationStrategy {
+  + allocateSpot(staff: StaffMember, slots: List<ScheduleSlot>, zones: List<ParkingZone>): ParkingSpot
+}
+
+class ScheduleProximityStrategy {
+  + allocateSpot(staff: StaffMember, slots: List<ScheduleSlot>, zones: List<ParkingZone>): ParkingSpot
+}
+
+class PriorityWaitlistStrategy {
+  + allocateSpot(staff: StaffMember, slots: List<ScheduleSlot>, zones: List<ParkingZone>): ParkingSpot
+}
+
+User <|-- StaffMember
+User <|-- SecurityGuard
+User <|-- ParkingAdmin
+
+StaffMember "1" *-- "1..*" Vehicle : owns >
+StaffMember "1" o-- "0..*" ScheduleSlot : has >
+StaffMember "1" -- "0..*" Booking : creates >
+ParkingZone "1" *-- "1..*" ParkingSpot : contains >
+ParkingSpot "1" -- "0..*" Booking : assigned to >
+
+IAllocationStrategy <|.. ScheduleProximityStrategy
+IAllocationStrategy <|.. PriorityWaitlistStrategy
+Booking ..> IAllocationStrategy : uses >
+@enduml

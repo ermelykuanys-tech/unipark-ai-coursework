@@ -1,0 +1,50 @@
+@startuml
+title Sequence: "Қиын жер" — Сабақ кестесінің өзгеруі және AI арқылы орынды қайта бөлу
+
+actor "Университет Кесте API" as SchedAPI
+participant "ScheduleListener" as Listener
+participant "AIAllocationEngine" as AI
+database "PostgreSQL DB" as DB
+participant "NotificationService" as Notify
+actor "Оқытушы А (Сабағы ауысты)" as StaffA
+actor "Оқытушы Б (Күту тізімі)" as StaffB
+
+SchedAPI -> Listener : webhook: scheduleUpdated(staffA_id, newTime)
+activate Listener
+
+Listener -> DB : getActiveBooking(staffA_id)
+activate DB
+DB --> Listener : Booking #104 (09:00 - 12:00, Spot A-12)
+deactivate DB
+
+Listener -> AI : recalculateAllocation(Booking #104, newSchedule)
+activate AI
+
+AI -> DB : releaseSpot(Spot A-12, 09:00-12:00)
+activate DB
+DB --> AI : Spot A-12 released
+deactivate DB
+
+AI -> Notify : sendAlert(StaffA, "Кесте өзгерді. Жаңа уақытқа B-04 орны бекітілді")
+activate Notify
+Notify --> StaffA : Push/Telegram хабарлама
+deactivate Notify
+
+AI -> DB : findBestCandidateFromWaitlist(Spot A-12, 09:00-12:00)
+activate DB
+DB --> AI : StaffB (1-сабақ 09:00-де, А-корпус, басымдық жоғары)
+deactivate DB
+
+AI -> DB : createBooking(StaffB, Spot A-12, 09:00-12:00)
+activate DB
+DB --> AI : Booking #109 Created
+deactivate DB
+
+AI -> Notify : sendAlert(StaffB, "Сізге А-корпус жанынан A-12 орны босады!")
+activate Notify
+Notify --> StaffB : Push/Telegram хабарлама
+deactivate Notify
+
+deactivate AI
+deactivate Listener
+@enduml

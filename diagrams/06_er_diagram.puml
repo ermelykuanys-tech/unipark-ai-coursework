@@ -1,0 +1,101 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * user_id : UUID <<PK>>
+  --
+  full_name : VARCHAR(150)
+  email : VARCHAR(100) <<UK>>
+  phone : VARCHAR(20)
+  role : VARCHAR(30)
+  department : VARCHAR(100)
+  priority_score : DECIMAL(4,2)
+  created_at : TIMESTAMP
+}
+
+entity "vehicles" as vehicles {
+  * vehicle_id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  plate_number : VARCHAR(15) <<UK>>
+  car_model : VARCHAR(80)
+  is_electric : BOOLEAN
+  is_active : BOOLEAN
+}
+
+entity "schedule_slots" as schedules {
+  * slot_id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  day_of_week : INT
+  start_time : TIME
+  end_time : TIME
+  building_code : VARCHAR(20)
+  semester : VARCHAR(20)
+}
+
+entity "parking_zones" as zones {
+  * zone_id : UUID <<PK>>
+  --
+  zone_name : VARCHAR(50)
+  near_building : VARCHAR(20)
+  total_capacity : INT
+  latitude : DECIMAL(9,6)
+  longitude : DECIMAL(9,6)
+}
+
+entity "parking_spots" as spots {
+  * spot_id : UUID <<PK>>
+  --
+  * zone_id : UUID <<FK>>
+  spot_number : VARCHAR(10)
+  spot_type : VARCHAR(20)
+  is_operational : BOOLEAN
+}
+
+entity "bookings" as bookings {
+  * booking_id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  * spot_id : UUID <<FK>>
+  * vehicle_id : UUID <<FK>>
+  booking_date : DATE
+  start_time : TIME
+  end_time : TIME
+  qr_token : VARCHAR(255) <<UK>>
+  status : VARCHAR(20)
+}
+
+entity "waitlist_entries" as waitlist {
+  * waitlist_id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  preferred_building : VARCHAR(20)
+  requested_date : DATE
+  start_time : TIME
+  end_time : TIME
+  calculated_rank : INT
+  status : VARCHAR(20)
+}
+
+entity "access_logs" as logs {
+  * log_id : UUID <<PK>>
+  --
+  * booking_id : UUID <<FK>>
+  * guard_id : UUID <<FK>>
+  entry_time : TIMESTAMP
+  exit_time : TIMESTAMP
+  gate_name : VARCHAR(30)
+}
+
+users ||--o{ vehicles
+users ||--o{ schedules
+users ||--o{ bookings
+users ||--o{ waitlist
+zones ||--|{ spots
+spots ||--o{ bookings
+vehicles ||--o{ bookings
+bookings ||--o| logs
+users ||--o{ logs
+@enduml
